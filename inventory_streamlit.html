@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mercantile Stock Ledger · Inventory Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Stock Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Vintage & Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       VINTAGE MERCANTILE & ARCHIVAL LEDGER DESIGN SYSTEM
+       ========================================================================= */
+    :root {
+      --parchment-bg: #F3ECE0;
+      --parchment-rule: rgba(168, 149, 121, 0.16);
+      --ivory-card: #FBF7F0;
+      --ivory-subtle: #EFE6D5;
+      --border-ledger: #C9B99F;
+      --border-dark: #9E8B6E;
+
+      --walnut-dark: #241B15;
+      --walnut-mid: #31251D;
+      --walnut-border: rgba(212, 154, 66, 0.22);
+      --brass-gold: #D49A42;
+      --brass-glow: rgba(212, 154, 66, 0.28);
+
+      --ink-primary: #261E18;
+      --ink-secondary: #54463A;
+      --ink-muted: #7A6A58;
+
+      --forest-green: #2D5A43;
+      --forest-soft: rgba(45, 90, 67, 0.12);
+      --burnt-amber: #C87D32;
+      --amber-soft: rgba(200, 125, 50, 0.14);
+      --crimson-stamp: #A63228;
+      --crimson-soft: rgba(166, 50, 40, 0.11);
+
+      --shadow-ledger: 0 2px 0 #D8CBB6, 0 8px 20px rgba(36, 27, 21, 0.08);
+      --shadow-elevated: 0 12px 28px rgba(36, 27, 21, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--parchment-bg);
+      /* Subtle ruled ledger lines on warm parchment */
+      background-image: linear-gradient(to bottom, transparent 31px, var(--parchment-rule) 32px);
+      background-size: 100% 32px;
+      color: var(--ink-primary);
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-mono-ledger {
+      font-family: 'Courier Prime', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sidebar Styling */
+    .walnut-sidebar {
+      background: linear-gradient(180deg, var(--walnut-dark) 0%, #1B140F 100%);
+      color: #F3ECE0;
+      border-right: 2px solid var(--brass-gold);
+    }
+
+    .mobile-walnut-bar {
+      background: var(--walnut-dark);
+      color: #F3ECE0;
+      border-bottom: 2px solid var(--brass-gold);
+    }
+
+    /* Archival Double-Border Ledger Cards */
+    .ledger-card {
+      background-color: var(--ivory-card);
+      border: 1.5px solid var(--border-ledger);
+      box-shadow: var(--shadow-ledger);
+      position: relative;
+    }
+
+    .ledger-card-double {
+      background-color: var(--ivory-card);
+      border: 1.5px solid var(--border-dark);
+      outline: 1px solid var(--border-ledger);
+      outline-offset: -5px;
+      box-shadow: var(--shadow-ledger);
+    }
+
+    /* Authentic Ink Rubber Stamp Styling */
+    .rubber-stamp {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 2px solid currentColor;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transform: rotate(-1.5deg);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+      user-select: none;
+    }
+
+    .rubber-stamp-inline {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid currentColor;
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Sidebar Radio Navigation Items */
+    .nav-radio-item {
+      border: 1px solid transparent;
+      color: #D2C3AE;
+      transition: all 0.18s ease;
+    }
+
+    .nav-radio-item:hover {
+      background-color: rgba(212, 154, 66, 0.12);
+      color: #FBF7F0;
+      border-color: rgba(212, 154, 66, 0.25);
+    }
+
+    .nav-radio-item.active {
+      background: linear-gradient(135deg, rgba(212, 154, 66, 0.24) 0%, rgba(200, 125, 50, 0.16) 100%);
+      border-color: var(--brass-gold);
+      color: #FBF7F0;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .nav-radio-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1.5px solid #9E8B6E;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      shrink: 0;
+    }
+
+    .nav-radio-item.active .nav-radio-dot {
+      border-color: var(--brass-gold);
+      background-color: rgba(212, 154, 66, 0.2);
+    }
+
+    .nav-radio-item.active .nav-radio-dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: var(--brass-gold);
+    }
+
+    /* Vintage Form Controls */
+    .ledger-input {
+      background-color: #FFFDF9;
+      border: 1.5px solid var(--border-ledger);
+      color: var(--ink-primary);
+      transition: all 0.16s ease;
+    }
+
+    .ledger-input:focus {
+      outline: none;
+      border-color: var(--forest-green);
+      box-shadow: 0 0 0 3px rgba(45, 90, 67, 0.15);
+    }
+
+    .ledger-input::placeholder {
+      color: #9A8A76;
+    }
+
+    /* Buttons */
+    .btn-brass {
+      background: linear-gradient(180deg, #D99F45 0%, #B87B28 100%);
+      color: #1D140E;
+      border: 1px solid #8F5C17;
+      font-weight: 700;
+      box-shadow: 0 2px 0 #7C4E10;
+      transition: all 0.15s ease;
+    }
+
+    .btn-brass:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-brass:active {
+      transform: translateY(1px);
+      box-shadow: 0 0 0 #7C4E10;
+    }
+
+    .btn-forest {
+      background: linear-gradient(180deg, #35694E 0%, #244936 100%);
+      color: #FBF7F0;
+      border: 1px solid #1A3627;
+      font-weight: 600;
+      box-shadow: 0 2px 0 #152B1F;
+      transition: all 0.15s ease;
+    }
+
+    .btn-forest:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-crimson {
+      background: linear-gradient(180deg, #B83B30 0%, #8E281F 100%);
+      color: #FBF7F0;
+      border: 1px solid #6E1C15;
+      font-weight: 600;
+      box-shadow: 0 2px 0 #5C150F;
+      transition: all 0.15s ease;
+    }
+
+    .btn-crimson:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-parchment {
+      background-color: var(--ivory-subtle);
+      border: 1.5px solid var(--border-ledger);
+      color: var(--ink-primary);
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn-parchment:hover {
+      background-color: #E6DAC4;
+      border-color: var(--border-dark);
+    }
+
+    /* Ledger Table Styling */
+    .ledger-table thead {
+      background-color: var(--ivory-subtle);
+      border-bottom: 2px solid var(--border-dark);
+    }
+
+    .ledger-table tbody tr {
+      border-bottom: 1px solid #DFD3BE;
+      transition: background-color 0.14s ease;
+    }
+
+    .ledger-table tbody tr:hover {
+      background-color: rgba(212, 154, 66, 0.08);
+    }
+
+    .ledger-table tbody tr.low-stock-row {
+      background-color: rgba(166, 50, 40, 0.05);
+    }
+
+    .ledger-table tbody tr.low-stock-row:hover {
+      background-color: rgba(166, 50, 40, 0.1);
+    }
+
+    /* Toast Notification */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 24rem;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      animation: slideStampIn 0.24s ease forwards;
+      box-shadow: var(--shadow-elevated);
+    }
+
+    @keyframes slideStampIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #E9DFCE; }
+    ::-webkit-scrollbar-thumb { background: #B8A589; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #968265; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-walnut-bar md:hidden flex items-center justify-between px-4 py-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center border border-[#D49A42] bg-[#31251D] text-[#D49A42] font-serif-display font-bold text-lg">
+        M
+      </div>
+      <div>
+        <span class="font-serif-display font-bold text-base tracking-wide block leading-tight text-[#FBF7F0]">Stock Ledger</span>
+        <span class="font-mono-ledger text-[11px] text-[#D49A42]">Inventory_data.json</span>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" type="button" aria-label="Open Navigation" class="p-2 rounded-lg border border-[#D49A42]/40 text-[#F3ECE0] hover:bg-white/10">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 hidden md:hidden"></div>
+
+  <!-- Left Streamlit-Style Walnut Sidebar -->
+  <aside id="sidebar" class="walnut-sidebar fixed md:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 flex flex-col justify-between p-5 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out overflow-y-auto">
+    <div>
+      <!-- Brand Crest -->
+      <div class="flex items-center justify-between pb-5 mb-5" style="border-bottom: 1px dashed var(--walnut-border);">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-lg flex items-center justify-center border-2 border-[#D49A42] bg-[#31251D] text-[#D49A42] font-serif-display font-extrabold text-xl shadow-md">
+            §
+          </div>
+          <div>
+            <h1 class="font-serif-display font-bold text-lg leading-tight text-[#FBF7F0] tracking-wide">Mercantile Ledger</h1>
+            <p class="font-mono-ledger text-xs text-[#D49A42] mt-0.5">Inventory_data.json</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="md:hidden p-1.5 rounded-lg text-[#D2C3AE] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Streamlit Radio Navigation Header -->
+      <p class="font-mono-ledger text-[11px] uppercase tracking-widest text-[#B8A589] mb-2.5 px-1">Ledger Operations</p>
+
+      <!-- 4 Core Python Methods as Radio Menu -->
+      <nav id="navMenu" class="space-y-1.5 mb-6" role="radiogroup" aria-label="Inventory Operations">
+        <button type="button" data-view="view" class="nav-radio-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-left">
+          <span class="nav-radio-dot"></span>
+          <span>View Inventory</span>
+        </button>
+        <button type="button" data-view="add" class="nav-radio-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-left">
+          <span class="nav-radio-dot"></span>
+          <span>Add New Item</span>
+        </button>
+        <button type="button" data-view="update" class="nav-radio-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-left">
+          <span class="nav-radio-dot"></span>
+          <span>Update Quantity</span>
+        </button>
+        <button type="button" data-view="delete" class="nav-radio-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-left">
+          <span class="nav-radio-dot"></span>
+          <span>Delete Item</span>
+        </button>
+      </nav>
+
+      <!-- Archival Summary Box -->
+      <div class="rounded-lg p-3.5 mb-6 bg-[#31251D]/90 border border-[#D49A42]/30">
+        <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-[#D49A42]/20">
+          <span class="font-mono-ledger text-[11px] uppercase tracking-wider text-[#D49A42]">Vault Summary</span>
+          <span class="font-mono-ledger text-[10px] px-1.5 py-0.5 rounded bg-[#241B15] text-[#D2C3AE]">Threshold ≤ 5</span>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between items-center">
+            <span class="text-[#D2C3AE]">Catalog Items</span>
+            <span id="sidebarItemCount" class="font-mono-ledger font-bold text-[#FBF7F0]">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-[#D2C3AE]">Total Units</span>
+            <span id="sidebarUnitCount" class="font-mono-ledger font-bold text-[#FBF7F0]">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-[#D2C3AE]">Low Stock Alerts</span>
+            <span id="sidebarLowCount" class="font-mono-ledger font-bold text-[#E57368]">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom JSON Sync Controls -->
+    <div class="pt-4 space-y-2" style="border-top: 1px dashed var(--walnut-border);">
+      <p class="font-mono-ledger text-[11px] uppercase tracking-widest text-[#B8A589] px-1 mb-1">Archival JSON File</p>
+
+      <button id="downloadJsonBtn" type="button" class="btn-brass w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        <span>Download Inventory_data.json</span>
+      </button>
+
+      <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-[#F3ECE0] bg-[#31251D] border border-[#D49A42]/35 hover:border-[#D49A42] transition cursor-pointer">
+        <svg class="w-4 h-4 text-[#D49A42]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>Upload Inventory_data.json</span>
+        <input id="uploadJsonInput" type="file" accept=".json,application/json" class="hidden" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="resetDemoBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#D2C3AE] bg-[#31251D]/70 border border-white/10 hover:text-white transition">
+          Restore Sample
+        </button>
+        <button id="clearAllBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-[#E57368] bg-[#31251D]/70 border border-[#A63228]/40 hover:bg-[#A63228]/20 transition">
+          Clear Ledger
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Archival Workspace -->
+  <main class="flex-1 min-w-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+
+      <!-- Top Mercantile Masthead -->
+      <header class="ledger-card-double rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-1.5">
+            <span class="rubber-stamp text-xs" style="color: var(--crimson-stamp);">
+              ★ STOCK LEDGER • EST. 1924
+            </span>
+            <span class="font-mono-ledger text-xs px-2.5 py-0.5 rounded bg-[#EFE6D5] border border-[#C9B99F] text-[#54463A]">
+              Schema: { "item_name": qty }
+            </span>
+          </div>
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#261E18]">
+            General Mercantile Inventory
+          </h2>
+          <p class="text-sm text-[#54463A] mt-0.5">
+            Streamlit web edition of your Python <code class="font-mono-ledger text-xs px-1.5 py-0.5 rounded bg-[#EFE6D5]">Inventory</code> class with automatic low-stock inspection.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" onclick="switchView('add')" class="btn-forest px-4 py-2.5 rounded-lg text-xs sm:text-sm inline-flex items-center gap-2">
+            <span>+ Record New Stock</span>
+          </button>
+          <button type="button" onclick="switchView('view')" class="btn-parchment px-4 py-2.5 rounded-lg text-xs sm:text-sm inline-flex items-center gap-2">
+            <span>Inspect Ledger</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Persistent Low Stock Alert Banner (__alert() equivalent) -->
+      <section id="lowStockBanner" aria-live="polite" class="rounded-xl p-4 sm:p-5 transition-all"></section>
+
+      <!-- 4 KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Unique Items -->
+        <div class="ledger-card rounded-xl p-4 sm:p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-mono-ledger text-[11px] uppercase tracking-wider text-[#7A6A58]">Total Unique Items</p>
+              <p id="kpiUniqueItems" class="font-mono-ledger text-2xl sm:text-3xl font-bold mt-1.5 text-[#261E18]">0</p>
+            </div>
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center bg-[#EFE6D5] border border-[#C9B99F] text-[#54463A] font-serif-display font-bold">
+              №
+            </span>
+          </div>
+          <p class="text-xs text-[#7A6A58] mt-2">Distinct catalog entries</p>
+        </div>
+
+        <!-- Total Stock Units -->
+        <div class="ledger-card rounded-xl p-4 sm:p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-mono-ledger text-[11px] uppercase tracking-wider text-[#7A6A58]">Total Stock Units</p>
+              <p id="kpiTotalUnits" class="font-mono-ledger text-2xl sm:text-3xl font-bold mt-1.5" style="color: var(--forest-green);">0</p>
+            </div>
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center border font-mono-ledger font-bold" style="background-color: var(--forest-soft); border-color: var(--forest-green); color: var(--forest-green);">
+              Σ
+            </span>
+          </div>
+          <p class="text-xs text-[#7A6A58] mt-2">Combined warehouse count</p>
+        </div>
+
+        <!-- Low Stock Items (<= 5) -->
+        <div class="ledger-card rounded-xl p-4 sm:p-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="font-mono-ledger text-[11px] uppercase tracking-wider text-[#7A6A58]">Low Stock Items (≤ 5)</p>
+              <p id="kpiLowStockCount" class="font-mono-ledger text-2xl sm:text-3xl font-bold mt-1.5" style="color: var(--crimson-stamp);">0</p>
+            </div>
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center border font-mono-ledger font-bold" style="background-color: var(--crimson-soft); border-color: var(--crimson-stamp); color: var(--crimson-stamp);">
+              !
+            </span>
+          </div>
+          <p class="text-xs text-[#7A6A58] mt-2">Requires immediate restock</p>
+        </div>
+
+        <!-- Highest Stocked Item -->
+        <div class="ledger-card rounded-xl p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-mono-ledger text-[11px] uppercase tracking-wider text-[#7A6A58]">Highest Stocked Item</p>
+              <p id="kpiHighestName" class="font-serif-display text-xl font-bold mt-1.5 capitalize truncate" style="color: var(--burnt-amber);">—</p>
+            </div>
+            <span class="w-9 h-9 rounded-lg flex items-center justify-center border font-mono-ledger font-bold shrink-0" style="background-color: var(--amber-soft); border-color: var(--burnt-amber); color: var(--burnt-amber);">
+              ▲
+            </span>
+          </div>
+          <p id="kpiHighestQty" class="font-mono-ledger text-xs text-[#54463A] mt-2">0 units on hand</p>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: VIEW INVENTORY (view()) ==================== -->
+      <section id="view-view" class="view-section space-y-6">
+        <!-- Sub-section A: Whole Inventory Ledger -->
+        <div class="ledger-card rounded-xl overflow-hidden">
+          <div class="p-5 sm:p-6 bg-[#EFE6D5]/70 border-b border-[#C9B99F] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono-ledger text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#241B15] text-[#D49A42]">Option 1</span>
+                <h3 class="font-serif-display text-xl font-bold text-[#261E18]">Whole Inventory Ledger</h3>
+              </div>
+              <p class="text-xs text-[#54463A] mt-1">Complete stock registry with inline quantity steppers and low-stock stamps.</p>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div class="relative">
+                <input
+                  id="ledgerSearchInput"
+                  type="text"
+                  placeholder="Filter item name..."
+                  class="ledger-input w-full sm:w-52 pl-3 pr-8 py-2 rounded-lg text-xs"
+                />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A6A58] text-xs">⌕</span>
+              </div>
+
+              <div class="inline-flex rounded-lg p-1 bg-[#E5D9C3] border border-[#C9B99F]">
+                <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1 rounded-md text-xs font-semibold transition">All</button>
+                <button type="button" data-status-filter="low" class="status-filter-btn px-3 py-1 rounded-md text-xs font-semibold transition">Low Stock (≤ 5)</button>
+                <button type="button" data-status-filter="healthy" class="status-filter-btn px-3 py-1 rounded-md text-xs font-semibold transition">In Stock (&gt; 5)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Responsive Ledger Table -->
+          <div class="overflow-x-auto">
+            <table class="ledger-table w-full text-left border-collapse">
+              <thead>
+                <tr class="font-mono-ledger text-xs uppercase tracking-wider text-[#54463A]">
+                  <th class="py-3.5 px-5 w-16">#</th>
+                  <th class="py-3.5 px-5 cursor-pointer select-none" data-sort="name">
+                    Item Name <span class="sort-indicator"></span>
+                  </th>
+                  <th class="py-3.5 px-5 cursor-pointer select-none" data-sort="qty">
+                    Quantity <span class="sort-indicator"></span>
+                  </th>
+                  <th class="py-3.5 px-5">Ledger Status</th>
+                  <th class="py-3.5 px-5 text-right">Quick Adjust</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody" class="text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-section B & Visual Stock Overview Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Specific Item Lookup (Option 2 in Python view()) -->
+          <div class="lg:col-span-5 ledger-card rounded-xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-mono-ledger text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#241B15] text-[#D49A42]">Option 2</span>
+                <h3 class="font-serif-display text-xl font-bold text-[#261E18]">Specific Item Lookup</h3>
+              </div>
+              <p class="text-xs text-[#54463A] mb-4">Query an exact item name to inspect its ledger entry.</p>
+
+              <form id="specificLookupForm" class="space-y-3">
+                <div>
+                  <label for="lookupItemInput" class="block font-mono-ledger text-xs font-bold uppercase text-[#54463A] mb-1">Enter Item Name</label>
+                  <div class="flex gap-2">
+                    <input
+                      id="lookupItemInput"
+                      list="inventoryDatalist"
+                      type="text"
+                      placeholder="e.g. notebook, apples..."
+                      class="ledger-input flex-1 px-3.5 py-2 rounded-lg text-sm"
+                    />
+                    <datalist id="inventoryDatalist"></datalist>
+                    <button type="submit" class="btn-brass px-4 py-2 rounded-lg text-xs">
+                      Lookup
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Lookup Result Display Box -->
+            <div id="lookupResultBox" class="mt-5 rounded-lg p-4 bg-[#EFE6D5] border border-[#C9B99F]">
+              <p class="font-mono-ledger text-xs text-[#7A6A58] text-center">
+                Enter or pick an item name above to view its exact stock record.
+              </p>
+            </div>
+          </div>
+
+          <!-- Visual Stock Bar Chart -->
+          <div class="lg:col-span-7 ledger-card rounded-xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-serif-display text-xl font-bold text-[#261E18]">Warehouse Stock Levels</h3>
+                <p class="text-xs text-[#54463A]">Crimson bars denote items at or below the low-stock threshold (≤ 5).</p>
+              </div>
+              <div class="flex items-center gap-3 font-mono-ledger text-[11px]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs inline-block" style="background: var(--forest-green);"></span>Healthy (&gt;5)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs inline-block" style="background: var(--crimson-stamp);"></span>Low (≤5)</span>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="stockBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: ADD ITEM (AddItem()) ==================== -->
+      <section id="view-add" class="view-section hidden">
+        <div class="ledger-card-double rounded-xl p-6 sm:p-8 max-w-2xl">
+          <div class="mb-6 pb-4 border-b border-[#C9B99F]">
+            <span class="font-mono-ledger text-xs uppercase tracking-widest text-[#C87D32] font-bold">Ledger Entry • AddItem()</span>
+            <h3 class="font-serif-display text-2xl font-bold text-[#261E18] mt-1">Record New Merchandise</h3>
+            <p class="text-sm text-[#54463A] mt-1">
+              Item names are stored in lowercase. Duplicate item names are blocked automatically just like your Python script.
+            </p>
+          </div>
+
+          <form id="addItemForm" class="space-y-5">
+            <div>
+              <label for="addItemName" class="block font-mono-ledger text-xs font-bold uppercase tracking-wider text-[#54463A] mb-1.5">
+                Item Name
+              </label>
+              <input
+                id="addItemName"
+                type="text"
+                placeholder="e.g. fountain pen, wax seal, ledger book"
+                class="ledger-input w-full px-4 py-2.5 rounded-lg text-sm"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="addItemQty" class="block font-mono-ledger text-xs font-bold uppercase tracking-wider text-[#54463A] mb-1.5">
+                Initial Quantity (Integer)
+              </label>
+              <input
+                id="addItemQty"
+                type="number"
+                step="1"
+                min="0"
+                placeholder="e.g. 15"
+                class="ledger-input w-full px-4 py-2.5 rounded-lg text-sm font-mono-ledger"
+                required
+              />
+              <p class="text-xs text-[#7A6A58] mt-1.5">
+                Note: Entering a quantity of <strong class="font-mono-ledger">5 or less</strong> will immediately raise a Low Stock Alert.
+              </p>
+            </div>
+
+            <!-- Inline Feedback Alert Box (for "Item Already exist" or "Item added successfully") -->
+            <div id="addFormFeedback" class="hidden rounded-lg p-3.5 text-sm font-medium"></div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button type="submit" class="btn-forest px-6 py-2.5 rounded-lg text-sm">
+                Add Item to Ledger
+              </button>
+              <button type="button" onclick="switchView('view')" class="btn-parchment px-4 py-2.5 rounded-lg text-sm">
+                Back to Inventory
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: UPDATE QUANTITY (update_quantity()) ==================== -->
+      <section id="view-update" class="view-section hidden">
+        <div class="ledger-card-double rounded-xl p-6 sm:p-8 max-w-2xl">
+          <div class="mb-6 pb-4 border-b border-[#C9B99F]">
+            <span class="font-mono-ledger text-xs uppercase tracking-widest text-[#C87D32] font-bold">Stock Revision • update_quantity()</span>
+            <h3 class="font-serif-display text-2xl font-bold text-[#261E18] mt-1">Update Item Quantity</h3>
+            <p class="text-sm text-[#54463A] mt-1">
+              Select an item from the registry and enter its updated physical count.
+            </p>
+          </div>
+
+          <div id="updateEmptyNotice" class="hidden rounded-lg p-6 text-center bg-[#EFE6D5] border border-[#C9B99F]">
+            <p class="text-sm text-[#54463A] mb-3">No items currently exist in the inventory ledger.</p>
+            <button type="button" onclick="switchView('add')" class="btn-forest px-4 py-2 rounded-lg text-xs">
+              Add First Item
+            </button>
+          </div>
+
+          <form id="updateQuantityForm" class="space-y-5">
+            <div>
+              <label for="updateItemSelect" class="block font-mono-ledger text-xs font-bold uppercase tracking-wider text-[#54463A] mb-1.5">
+                Select Item to Update
+              </label>
+              <select id="updateItemSelect" class="ledger-input w-full px-4 py-2.5 rounded-lg text-sm capitalize"></select>
+            </div>
+
+            <!-- Current Stock Preview Card -->
+            <div class="rounded-lg p-4 bg-[#EFE6D5] border border-[#C9B99F] flex items-center justify-between">
+              <div>
+                <p class="font-mono-ledger text-[11px] uppercase text-[#7A6A58]">Current Recorded Stock</p>
+                <p id="updateCurrentName" class="font-serif-display text-lg font-bold capitalize text-[#261E18]">—</p>
+              </div>
+              <div class="text-right">
+                <span id="updateCurrentQty" class="font-mono-ledger text-2xl font-bold text-[#261E18]">0</span>
+                <span class="font-mono-ledger text-xs text-[#7A6A58] block">units</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="updateNewQty" class="block font-mono-ledger text-xs font-bold uppercase tracking-wider text-[#54463A] mb-1.5">
+                New Quantity
+              </label>
+              <input
+                id="updateNewQty"
+                type="number"
+                step="1"
+                min="0"
+                placeholder="Enter new integer quantity"
+                class="ledger-input w-full px-4 py-2.5 rounded-lg text-sm font-mono-ledger"
+                required
+              />
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button type="submit" class="btn-brass px-6 py-2.5 rounded-lg text-sm">
+                Update Quantity
+              </button>
+              <button type="button" onclick="switchView('view')" class="btn-parchment px-4 py-2.5 rounded-lg text-sm">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: DELETE ITEM (delete()) ==================== -->
+      <section id="view-delete" class="view-section hidden">
+        <div class="ledger-card-double rounded-xl p-6 sm:p-8 max-w-2xl">
+          <div class="mb-6 pb-4 border-b border-[#C9B99F]">
+            <span class="font-mono-ledger text-xs uppercase tracking-widest text-[#A63228] font-bold">Strike Entry • delete()</span>
+            <h3 class="font-serif-display text-2xl font-bold text-[#261E18] mt-1">Remove Item from Ledger</h3>
+            <p class="text-sm text-[#54463A] mt-1">
+              Permanently delete a discontinued item from <code class="font-mono-ledger text-xs">Inventory_data.json</code>.
+            </p>
+          </div>
+
+          <div id="deleteEmptyNotice" class="hidden rounded-lg p-6 text-center bg-[#EFE6D5] border border-[#C9B99F]">
+            <p class="text-sm text-[#54463A]">The inventory ledger is already empty.</p>
+          </div>
+
+          <div id="deleteFormWrapper" class="space-y-5">
+            <div>
+              <label for="deleteItemSelect" class="block font-mono-ledger text-xs font-bold uppercase tracking-wider text-[#54463A] mb-1.5">
+                Select Item to Delete
+              </label>
+              <select id="deleteItemSelect" class="ledger-input w-full px-4 py-2.5 rounded-lg text-sm capitalize"></select>
+            </div>
+
+            <!-- Warning Preview Box -->
+            <div class="rounded-lg p-4 border-2 border-[#A63228]/40 bg-[#A63228]/8 flex items-center justify-between gap-4">
+              <div>
+                <span class="rubber-stamp-inline mb-1.5" style="color: var(--crimson-stamp);">Pending Removal</span>
+                <p id="deletePreviewName" class="font-serif-display text-lg font-bold capitalize text-[#261E18]">—</p>
+                <p class="text-xs text-[#54463A]">This entry will be erased from the stock dictionary.</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span id="deletePreviewQty" class="font-mono-ledger text-2xl font-bold" style="color: var(--crimson-stamp);">0</span>
+                <span class="font-mono-ledger text-xs text-[#7A6A58] block">units</span>
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button id="confirmDeleteItemBtn" type="button" class="btn-crimson px-6 py-2.5 rounded-lg text-sm">
+                Delete Item Permanently
+              </button>
+              <button type="button" onclick="switchView('view')" class="btn-parchment px-4 py-2.5 rounded-lg text-sm">
+                Back to Inventory
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Custom Modal for Destructive Confirmations -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="ledger-card-double rounded-xl max-w-md w-full p-6" style="box-shadow: var(--shadow-elevated);">
+      <span class="rubber-stamp-inline mb-2" style="color: var(--crimson-stamp);">Ledger Verification</span>
+      <h3 id="confirmModalTitle" class="font-serif-display text-xl font-bold text-[#261E18] mb-2">Confirm Action</h3>
+      <p id="confirmModalMsg" class="text-sm text-[#54463A] mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button id="modalCancelBtn" type="button" class="btn-parchment px-4 py-2 rounded-lg text-xs">
+          Cancel
+        </button>
+        <button id="modalConfirmBtn" type="button" class="btn-crimson px-4 py-2 rounded-lg text-xs">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. STATE & EXACT PYTHON SCHEMA (Inventory_data.json -> { "item_name": qty })
+    // =========================================================================
+    const STORAGE_KEY = 'Inventory_data.json';
+    const LOW_STOCK_THRESHOLD = 5;
+
+    const SAMPLE_DATA = {
+      "apples": 12,
+      "notebook": 4,
+      "ink bottle": 2,
+      "brass key": 18,
+      "parchment": 5,
+      "lantern": 9
+    };
+
+    let inventoryData = {};
+    let currentView = 'view';
+    let statusFilter = 'all'; // 'all' | 'low' | 'healthy'
+    let sortState = { key: 'name', asc: true };
+    let stockChart = null;
+    let pendingModalAction = null;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 2. PERSISTENCE (__update() equivalent)
+    // =========================================================================
+    function loadInventory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          inventoryData = { ...SAMPLE_DATA };
+          saveInventory();
+        } else {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            inventoryData = {};
+            Object.entries(parsed).forEach(([k, v]) => {
+              const cleanKey = String(k).trim().toLowerCase();
+              const cleanVal = parseInt(v, 10);
+              if (cleanKey && !isNaN(cleanVal) && cleanVal >= 0) {
+                inventoryData[cleanKey] = cleanVal;
+              }
+            });
+          } else {
+            inventoryData = {};
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read Inventory_data.json from localStorage:', err);
+        inventoryData = {};
+        showToast('error', 'Corrupted storage detected; initialized empty ledger.');
+      }
+    }
+
+    function saveInventory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(inventoryData));
+        refreshGlobalIndicators();
+      } catch (err) {
+        console.error('Failed to write Inventory_data.json:', err);
+        showToast('error', 'Could not save changes to browser storage.');
+      }
+    }
+
+    // =========================================================================
+    // 3. GLOBAL INDICATORS: LOW STOCK ALERT (__alert()), KPIS & SIDEBAR
+    // =========================================================================
+    function getLowStockItems() {
+      const low = {};
+      Object.entries(inventoryData).forEach(([name, qty]) => {
+        if (qty <= LOW_STOCK_THRESHOLD) {
+          low[name] = qty;
+        }
+      });
+      return low;
+    }
+
+    function refreshGlobalIndicators() {
+      const entries = Object.entries(inventoryData);
+      const totalUnique = entries.length;
+      const totalUnits = entries.reduce((sum, [, qty]) => sum + qty, 0);
+      const lowStockObj = getLowStockItems();
+      const lowEntries = Object.entries(lowStockObj);
+
+      // Sidebar stats
+      document.getElementById('sidebarItemCount').textContent = totalUnique;
+      document.getElementById('sidebarUnitCount').textContent = totalUnits;
+      document.getElementById('sidebarLowCount').textContent = lowEntries.length;
+
+      // KPI Cards
+      document.getElementById('kpiUniqueItems').textContent = totalUnique;
+      document.getElementById('kpiTotalUnits').textContent = totalUnits;
+      document.getElementById('kpiLowStockCount').textContent = lowEntries.length;
+
+      if (totalUnique > 0) {
+        const sortedByQty = [...entries].sort((a, b) => b[1] - a[1]);
+        const [topName, topQty] = sortedByQty[0];
+        document.getElementById('kpiHighestName').textContent = topName;
+        document.getElementById('kpiHighestQty').textContent = `${topQty} unit${topQty === 1 ? '' : 's'} on hand`;
+      } else {
+        document.getElementById('kpiHighestName').textContent = '—';
+        document.getElementById('kpiHighestQty').textContent = '0 units on hand';
+      }
+
+      // Persistent Low Stock Alert Banner (__alert() equivalent)
+      const banner = document.getElementById('lowStockBanner');
+      if (lowEntries.length > 0) {
+        banner.className = 'rounded-xl p-4 sm:p-5 border-2 border-[#A63228] bg-[#A63228]/10 transition-all';
+        const badgesHtml = lowEntries
+          .sort((a, b) => a[1] - b[1])
+          .map(([name, qty]) => `
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#FBF7F0] border border-[#A63228]/50 text-xs font-mono-ledger text-[#261E18] shadow-2xs">
+              <strong class="capitalize">${escapeHtml(name)}</strong>
+              <span class="px-1.5 py-0.2 rounded bg-[#A63228] text-[#FBF7F0] font-bold">${qty} left</span>
+            </span>
+          `).join('');
+
+        banner.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="rubber-stamp text-xs" style="color: var(--crimson-stamp);">⚠ LOW STOCK ALERT (≤ 5)</span>
+                <span class="font-mono-ledger text-xs font-bold text-[#A63228]">
+                  ${lowEntries.length} item${lowEntries.length === 1 ? '' : 's'} require replenishment
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                ${badgesHtml}
+              </div>
+            </div>
+            <button type="button" onclick="switchView('update')" class="btn-crimson px-3.5 py-2 rounded-lg text-xs shrink-0 self-start md:self-center">
+              Restock Now →
+            </button>
+          </div>
+        `;
+      } else {
+        banner.className = 'rounded-xl p-4 border-2 border-[#2D5A43]/60 bg-[#2D5A43]/10 transition-all';
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="rubber-stamp text-xs" style="color: var(--forest-green);">✓ ALL STOCK LEVELS HEALTHY</span>
+              <span class="text-xs sm:text-sm text-[#261E18]">
+                Every item in <code class="font-mono-ledger text-xs">Inventory_data.json</code> has more than 5 units in stock.
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Refresh datalist for Specific Item Lookup
+      const datalist = document.getElementById('inventoryDatalist');
+      if (datalist) {
+        datalist.innerHTML = Object.keys(inventoryData)
+          .sort()
+          .map(name => `<option value="${escapeHtml(name)}">`)
+          .join('');
+      }
+    }
+
+    // =========================================================================
+    // 4. TOASTS & MODAL HELPERS
+    // =========================================================================
+    function showToast(type, message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-item rounded-lg px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-3 border-2 bg-[#FBF7F0] text-[#261E18]';
+
+      if (type === 'success') {
+        toast.style.borderColor = 'var(--forest-green)';
+        toast.innerHTML = `<span class="font-mono-ledger font-bold px-1.5 py-0.5 rounded bg-[#2D5A43] text-[#FBF7F0]">OK</span><span>${escapeHtml(message)}</span>`;
+      } else if (type === 'error') {
+        toast.style.borderColor = 'var(--crimson-stamp)';
+        toast.innerHTML = `<span class="font-mono-ledger font-bold px-1.5 py-0.5 rounded bg-[#A63228] text-[#FBF7F0]">ERR</span><span>${escapeHtml(message)}</span>`;
+      } else {
+        toast.style.borderColor = 'var(--burnt-amber)';
+        toast.innerHTML = `<span class="font-mono-ledger font-bold px-1.5 py-0.5 rounded bg-[#C87D32] text-[#FBF7F0]">NOTE</span><span>${escapeHtml(message)}</span>`;
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMsg').textContent = message;
+      pendingModalAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. VIEW SWITCHING & RENDERERS
+    // =========================================================================
+    function switchView(viewName) {
+      currentView = viewName;
+
+      document.querySelectorAll('.nav-radio-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById(`view-${viewName}`);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      if (viewName === 'view') {
+        renderLedgerTable();
+        renderStockChart();
+      } else if (viewName === 'add') {
+        document.getElementById('addFormFeedback').classList.add('hidden');
+      } else if (viewName === 'update') {
+        renderUpdateView();
+      } else if (viewName === 'delete') {
+        renderDeleteView();
+      }
+
+      closeMobileSidebar();
+    }
+
+    // --- VIEW 1: WHOLE INVENTORY LEDGER & CHART ---
+    function renderLedgerTable() {
+      // Update filter button active styling
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.statusFilter === statusFilter;
+        if (isActive) {
+          btn.style.backgroundColor = '#241B15';
+          btn.style.color = '#D49A42';
+        } else {
+          btn.style.backgroundColor = 'transparent';
+          btn.style.color = '#54463A';
+        }
+      });
+
+      const query = document.getElementById('ledgerSearchInput').value.trim().toLowerCase();
+      let items = Object.entries(inventoryData).map(([name, qty]) => ({ name, qty }));
+
+      if (statusFilter === 'low') {
+        items = items.filter(item => item.qty <= LOW_STOCK_THRESHOLD);
+      } else if (statusFilter === 'healthy') {
+        items = items.filter(item => item.qty > LOW_STOCK_THRESHOLD);
+      }
+
+      if (query) {
+        items = items.filter(item => item.name.includes(query));
+      }
+
+      // Sort
+      items.sort((a, b) => {
+        const valA = a[sortState.key];
+        const valB = b[sortState.key];
+        if (valA < valB) return sortState.asc ? -1 : 1;
+        if (valA > valB) return sortState.asc ? 1 : -1;
+        return 0;
+      });
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        const indicator = th.querySelector('.sort-indicator');
+        indicator.textContent = th.dataset.sort === sortState.key ? (sortState.asc ? ' ↑' : ' ↓') : '';
+      });
+
+      const tbody = document.getElementById('ledgerTableBody');
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 px-5 text-center text-sm text-[#7A6A58]">
+              No matching inventory entries found in the ledger.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const isLow = item.qty <= LOW_STOCK_THRESHOLD;
+        const safeNameAttr = escapeHtml(item.name);
+        const encodedName = encodeURIComponent(item.name);
+
+        const statusStamp = isLow
+          ? `<span class="rubber-stamp-inline" style="color: var(--crimson-stamp);">LOW STOCK</span>`
+          : `<span class="rubber-stamp-inline" style="color: var(--forest-green);">IN STOCK</span>`;
+
+        return `
+          <tr class="${isLow ? 'low-stock-row' : ''}">
+            <td class="py-3.5 px-5 font-mono-ledger text-xs text-[#7A6A58]">${String(idx + 1).padStart(2, '0')}</td>
+            <td class="py-3.5 px-5 font-serif-display font-bold text-base capitalize text-[#261E18]">${safeNameAttr}</td>
+            <td class="py-3.5 px-5 font-mono-ledger font-bold text-base ${isLow ? 'text-[#A63228]' : 'text-[#261E18]'}">
+              ${item.qty} <span class="text-xs font-normal text-[#7A6A58]">units</span>
+            </td>
+            <td class="py-3.5 px-5">${statusStamp}</td>
+            <td class="py-3.5 px-5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="adjustItemDelta(decodeURIComponent('${encodedName}'), -1)"
+                  title="Decrease by 1"
+                  class="w-7 h-7 rounded border border-[#C9B99F] bg-[#EFE6D5] hover:bg-[#DFD2BA] font-mono-ledger font-bold text-sm text-[#261E18] transition"
+                >−</button>
+                <button
+                  type="button"
+                  onclick="adjustItemDelta(decodeURIComponent('${encodedName}'), 1)"
+                  title="Increase by 1"
+                  class="w-7 h-7 rounded border border-[#C9B99F] bg-[#EFE6D5] hover:bg-[#DFD2BA] font-mono-ledger font-bold text-sm text-[#261E18] transition"
+                >+</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function adjustItemDelta(name, delta) {
+      if (!(name in inventoryData)) return;
+      const nextQty = Math.max(0, inventoryData[name] + delta);
+      inventoryData[name] = nextQty;
+      saveInventory();
+      renderLedgerTable();
+      renderStockChart();
+      showToast('info', `Updated "${name}" to ${nextQty} units.`);
+    }
+
+    function renderStockChart() {
+      const ctx = document.getElementById('stockBarChart').getContext('2d');
+      const entries = Object.entries(inventoryData).sort((a, b) => b[1] - a[1]);
+
+      if (stockChart) {
+        stockChart.destroy();
+      }
+
+      const labels = entries.map(([name]) => name.charAt(0).toUpperCase() + name.slice(1));
+      const values = entries.map(([, qty]) => qty);
+      const colors = entries.map(([, qty]) => qty <= LOW_STOCK_THRESHOLD ? '#A63228' : '#2D5A43');
+
+      stockChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Stock Units',
+            data: values,
+            backgroundColor: colors,
+            borderColor: '#241B15',
+            borderWidth: 1,
+            borderRadius: 4,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#241B15',
+              titleColor: '#D49A42',
+              bodyColor: '#FBF7F0',
+              padding: 10,
+              cornerRadius: 6,
+              callbacks: {
+                label: context => {
+                  const qty = context.raw;
+                  const status = qty <= LOW_STOCK_THRESHOLD ? ' (LOW STOCK)' : ' (Healthy)';
+                  return ` ${qty} units${status}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#54463A',
+                font: { family: "'Courier Prime', monospace", size: 11, weight: 'bold' }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: 'rgba(168, 149, 121, 0.25)' },
+              ticks: {
+                precision: 0,
+                color: '#54463A',
+                font: { family: "'Courier Prime', monospace", size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // --- VIEW 3: UPDATE QUANTITY ---
+    function renderUpdateView() {
+      const keys = Object.keys(inventoryData).sort();
+      const emptyNotice = document.getElementById('updateEmptyNotice');
+      const form = document.getElementById('updateQuantityForm');
+      const select = document.getElementById('updateItemSelect');
+
+      if (keys.length === 0) {
+        emptyNotice.classList.remove('hidden');
+        form.classList.add('hidden');
+        return;
+      }
+
+      emptyNotice.classList.add('hidden');
+      form.classList.remove('hidden');
+
+      const prev = select.value;
+      select.innerHTML = keys.map(name =>
+        `<option value="${escapeHtml(name)}">${escapeHtml(name)} (Current: ${inventoryData[name]} units)</option>`
+      ).join('');
+
+      if (prev && keys.includes(prev)) {
+        select.value = prev;
+      }
+      syncUpdatePreview();
+    }
+
+    function syncUpdatePreview() {
+      const name = document.getElementById('updateItemSelect').value;
+      if (!name || !(name in inventoryData)) return;
+      const qty = inventoryData[name];
+      document.getElementById('updateCurrentName').textContent = name;
+      document.getElementById('updateCurrentQty').textContent = qty;
+      document.getElementById('updateNewQty').value = qty;
+    }
+
+    // --- VIEW 4: DELETE ITEM ---
+    function renderDeleteView() {
+      const keys = Object.keys(inventoryData).sort();
+      const emptyNotice = document.getElementById('deleteEmptyNotice');
+      const wrapper = document.getElementById('deleteFormWrapper');
+      const select = document.getElementById('deleteItemSelect');
+
+      if (keys.length === 0) {
+        emptyNotice.classList.remove('hidden');
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      emptyNotice.classList.add('hidden');
+      wrapper.classList.remove('hidden');
+
+      select.innerHTML = keys.map(name =>
+        `<option value="${escapeHtml(name)}">${escapeHtml(name)} (${inventoryData[name]} units)</option>`
+      ).join('');
+
+      syncDeletePreview();
+    }
+
+    function syncDeletePreview() {
+      const name = document.getElementById('deleteItemSelect').value;
+      if (!name || !(name in inventoryData)) return;
+      document.getElementById('deletePreviewName').textContent = name;
+      document.getElementById('deletePreviewQty').textContent = inventoryData[name];
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadInventory();
+      refreshGlobalIndicators();
+
+      // Sidebar Radio Navigation
+      document.querySelectorAll('.nav-radio-item').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Mobile Drawer Controls
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      });
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Modal Controls
+      document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        if (pendingModalAction) pendingModalAction();
+        closeConfirmModal();
+      });
+
+      // Ledger Filters & Sorting
+      document.getElementById('ledgerSearchInput').addEventListener('input', renderLedgerTable);
+      document.querySelectorAll('.status-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          statusFilter = btn.dataset.statusFilter;
+          renderLedgerTable();
+        });
+      });
+
+      document.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          sortState = sortState.key === key ? { key, asc: !sortState.asc } : { key, asc: true };
+          renderLedgerTable();
+        });
+      });
+
+      // Specific Item Lookup (Option 2 in Python view())
+      document.getElementById('specificLookupForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const rawName = document.getElementById('lookupItemInput').value.trim().toLowerCase();
+        const resultBox = document.getElementById('lookupResultBox');
+
+        if (!rawName) {
+          resultBox.innerHTML = `<p class="font-mono-ledger text-xs text-[#7A6A58] text-center">Please type an item name to look up.</p>`;
+          return;
+        }
+
+        if (rawName in inventoryData) {
+          const qty = inventoryData[rawName];
+          const isLow = qty <= LOW_STOCK_THRESHOLD;
+          resultBox.innerHTML = `
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="font-mono-ledger text-[10px] uppercase tracking-wider text-[#7A6A58] block">Ledger Match Found</span>
+                <p class="font-serif-display text-lg font-bold capitalize text-[#261E18]">${escapeHtml(rawName)}</p>
+              </div>
+              <div class="text-right">
+                <span class="font-mono-ledger text-xl font-bold ${isLow ? 'text-[#A63228]' : 'text-[#2D5A43]'}">${qty} units</span>
+                <div class="mt-0.5">
+                  ${isLow
+                    ? `<span class="rubber-stamp-inline" style="color: var(--crimson-stamp);">LOW STOCK</span>`
+                    : `<span class="rubber-stamp-inline" style="color: var(--forest-green);">IN STOCK</span>`}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // Exact Python message: "No such item exist"
+          resultBox.innerHTML = `
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <span class="rubber-stamp-inline mb-1" style="color: var(--crimson-stamp);">Unlisted Entry</span>
+                <p class="font-mono-ledger text-sm font-bold text-[#A63228]">No such item exist</p>
+              </div>
+              <button type="button" onclick="prefillAddItem('${encodeURIComponent(rawName)}')" class="btn-forest px-3 py-1.5 rounded text-xs">
+                + Add It
+              </button>
+            </div>
+          `;
+        }
+      });
+
+      // AddItem() Form Submit
+      document.getElementById('addItemForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('addItemName').value.trim().toLowerCase();
+        const qty = parseInt(document.getElementById('addItemQty').value, 10);
+        const feedbackEl = document.getElementById('addFormFeedback');
+
+        if (!name) {
+          showToast('error', 'Item name cannot be empty.');
+          return;
+        }
+        if (isNaN(qty) || qty < 0) {
+          showToast('error', 'Please enter a valid non-negative integer quantity.');
+          return;
+        }
+
+        // Exact Python check: if name not in Inventory_data
+        if (name in inventoryData) {
+          feedbackEl.className = 'rounded-lg p-3.5 text-sm font-medium border border-[#A63228] bg-[#A63228]/10 text-[#A63228]';
+          feedbackEl.textContent = `Item Already exist ("${name}" currently has ${inventoryData[name]} units). Use Update Quantity to modify it.`;
+          feedbackEl.classList.remove('hidden');
+          showToast('error', 'Item Already exist');
+          return;
+        }
+
+        inventoryData[name] = qty;
+        saveInventory();
+
+        feedbackEl.className = 'rounded-lg p-3.5 text-sm font-medium border border-[#2D5A43] bg-[#2D5A43]/10 text-[#2D5A43]';
+        feedbackEl.textContent = `Item added successfully: "${name}" recorded with ${qty} units.`;
+        feedbackEl.classList.remove('hidden');
+
+        document.getElementById('addItemName').value = '';
+        document.getElementById('addItemQty').value = '';
+        showToast('success', 'Item added successfully');
+      });
+
+      // Update Quantity Form
+      document.getElementById('updateItemSelect').addEventListener('change', syncUpdatePreview);
+      document.getElementById('updateQuantityForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('updateItemSelect').value;
+        const newQty = parseInt(document.getElementById('updateNewQty').value, 10);
+
+        if (!(name in inventoryData)) {
+          showToast('error', 'No such item exist');
+          return;
+        }
+        if (isNaN(newQty) || newQty < 0) {
+          showToast('error', 'Quantity must be a valid non-negative integer.');
+          return;
+        }
+
+        inventoryData[name] = newQty;
+        saveInventory();
+        renderUpdateView();
+        showToast('success', 'Item updated successfully');
+      });
+
+      // Delete Item Flow
+      document.getElementById('deleteItemSelect').addEventListener('change', syncDeletePreview);
+      document.getElementById('confirmDeleteItemBtn').addEventListener('click', () => {
+        const name = document.getElementById('deleteItemSelect').value;
+        if (!(name in inventoryData)) {
+          showToast('error', 'No such item exist');
+          return;
+        }
+
+        openConfirmModal(
+          'Delete Inventory Entry',
+          `Remove "${name}" (${inventoryData[name]} units) from Inventory_data.json?`,
+          () => {
+            delete inventoryData[name];
+            saveInventory();
+            renderDeleteView();
+            showToast('success', 'Item deleted successfully');
+          }
+        );
+      });
+
+      // Download Inventory_data.json
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const jsonStr = JSON.stringify(inventoryData, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'Inventory_data.json';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('info', 'Downloaded Inventory_data.json');
+      });
+
+      // Upload Inventory_data.json
+      document.getElementById('uploadJsonInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+              throw new Error('Expected a flat JSON dictionary { "item_name": quantity }');
+            }
+
+            const cleaned = {};
+            Object.entries(parsed).forEach(([k, v]) => {
+              const itemKey = String(k).trim().toLowerCase();
+              const itemQty = parseInt(v, 10);
+              if (itemKey && !isNaN(itemQty) && itemQty >= 0) {
+                cleaned[itemKey] = itemQty;
+              }
+            });
+
+            inventoryData = cleaned;
+            saveInventory();
+            switchView(currentView);
+            showToast('success', `Loaded ${Object.keys(cleaned).length} items from ${file.name}.`);
+          } catch (err) {
+            showToast('error', 'Invalid JSON format. Expected { "item_name": integer_quantity }.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Restore Sample Data
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        openConfirmModal(
+          'Restore Sample Ledger',
+          'Replace current entries with the 6 sample mercantile items?',
+          () => {
+            inventoryData = { ...SAMPLE_DATA };
+            saveInventory();
+            switchView(currentView);
+            showToast('info', 'Sample mercantile inventory restored.');
+          }
+        );
+      });
+
+      // Clear All Data
+      document.getElementById('clearAllBtn').addEventListener('click', () => {
+        openConfirmModal(
+          'Clear Entire Ledger',
+          'This will erase all items from browser storage. Continue?',
+          () => {
+            inventoryData = {};
+            saveInventory();
+            switchView(currentView);
+            showToast('info', 'Inventory ledger cleared.');
+          }
+        );
+      });
+
+      // Default initial view
+      switchView('view');
+    });
+
+    // Helper when clicking "+ Add It" from Specific Item Lookup
+    function prefillAddItem(encodedName) {
+      const decoded = decodeURIComponent(encodedName);
+      switchView('add');
+      document.getElementById('addItemName').value = decoded;
+      document.getElementById('addItemQty').focus();
+    }
+  </script>
+</body>
+</html>
