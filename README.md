@@ -48,7 +48,7 @@ Inventory-Management-System/
 
 ## 🚀 Live Demo
 
-(YOUR_LIVE_DEMO_LINK)](https://inventory-management-system-gywkjmc3fsepjnqtyjpayc.streamlit.app/)
+(https://inventory-management-system-gywkjmc3fsepjnqtyjpayc.streamlit.app/)
 
 ## 💻 Run the Python Application
 
