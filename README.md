@@ -34,6 +34,7 @@ An inventory management project with two separate implementations:
 - JavaScript
 - Tailwind CSS
 - Chart.js
+- Streamlit
 
 ## 📁 Project Structure
 
